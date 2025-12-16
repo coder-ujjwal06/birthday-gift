@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Happy Birthday Aakansha</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Three.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <!-- GSAP -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <!-- Canvas Confetti -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <!-- Fonts -->
+    <link href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700,900&display=swap" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        serif: ['Playfair Display', 'serif'],
+                        sans: ['Satoshi', 'sans-serif'],
+                    },
+                    colors: {
+                        dark: '#0c0a09',
+                        brand: {
+                            pink: 'hsla(333, 70%, 55%, 1)',
+                            purple: 'hsla(282, 82%, 54%, 1)',
+                            blue: 'hsla(210, 89%, 60%, 1)',
+                            gold: 'hsla(35, 90%, 60%, 1)',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+<script>
+function startMusicIntro() {
+    const music = document.getElementById("bg-music");
+    const intro = document.getElementById("intro-screen");
+
+    music.volume = 0.6;
+    music.play().catch(err => console.log(err));
+
+    intro.style.transition = "opacity 0.6s ease";
+    intro.style.opacity = "0";
+
+    setTimeout(() => {
+        intro.style.display = "none";
+    }, 600);
+}
+</script>
+
+<style>
+body, html {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background-color: #0c0a09;
+    color: #f3f4f6;
+    font-family: 'Satoshi', sans-serif;
+}
+
+.aurora-bg {
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    z-index: 0;
+    background: 
+        radial-gradient(circle at 15% 50%, hsla(333,70%,55%,.25), transparent 25%), 
+        radial-gradient(circle at 85% 30%, hsla(282, 82%, 54%, .25), transparent 25%), 
+        radial-gradient(circle at 50% 50%, hsla(210, 89%, 60%, .15), transparent 50%),
+        radial-gradient(circle at 50% 80%, hsla(35, 90%, 60%, .15), transparent 40%);
+    background-size: 200% 200%;
+    filter: blur(40px);
+    animation: auroraMove 15s ease infinite alternate;
+}
+
+@keyframes auroraMove {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+}
+
+#heart-canvas {
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    z-index: 1;
+    pointer-events: none;
+}
+
+#app-container {
+    position: relative;
+    z-index: 10;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+}
+
+.glass-card {
+    background: rgba(20, 20, 20, 0.4);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+}
+
+.text-gradient {
+    background: linear-gradient(135deg, #fff 0%, #fbcfe8 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+.btn-primary {
+    background: linear-gradient(90deg, #ec4899, #ef4444);
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow: 0 0 15px rgba(236, 72, 153, 0.4);
+}
+.btn-primary:hover {
+    transform: scale(1.05) translateY(-2px);
+    box-shadow: 0 0 25px rgba(236, 72, 153, 0.6);
+}
+.btn-primary:active { transform: scale(0.98); }
+
+.bento-card {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    transition: transform 0.3s ease;
+}
+.bento-card:hover {
+    background: rgba(255, 255, 255, 0.08);
+    border-color: rgba(255, 255, 255, 0.2);
+}
+
+.polaroid-wrapper { perspective: 1000px; }
+.polaroid { transform-style: preserve-3d; transition: transform 0.1s ease-out; }
+
+.step-container { display: none; opacity: 0; }
+.step-container.active { display: flex; opacity: 1; }
+
+@keyframes heartbeat {
+    0% { transform: scale(1); opacity: 0.8; }
+    50% { transform: scale(1.1); opacity: 1; text-shadow: 0 0 20px rgba(236, 72, 153, 0.8); }
+    100% { transform: scale(1); opacity: 0.8; }
+}
+.animate-heartbeat { animation: heartbeat 2s infinite ease-in-out; }
+</style>
+</head>
+<body>
+<!-- INTRO MUSIC OVERLAY -->
+<div id="intro-screen" class="fixed inset-0 z-[9999] flex items-center justify-center bg-black/90 backdrop-blur-xl">
+    <button onclick="startMusicIntro()" class="btn-primary px-10 py-5 rounded-full text-xl font-bold text-white animate-pulse">
+        ▶ Play Music
+    </button>
+</div>
+
+<audio id="bg-music" loop>
+    <source src="arz-lines.mp3" type="audio/mpeg">
+</audio>
+
+<div class="aurora-bg"></div>
+<canvas id="heart-canvas"></canvas>
+
+<div id="app-container">
+    <div class="fixed top-8 w-64 h-1.5 bg-white/10 rounded-full overflow-hidden backdrop-blur-sm border border-white/5 z-50">
+        <div id="progress-fill" class="h-full w-0 bg-gradient-to-r from-pink-500 to-red-500 transition-all duration-700 ease-out"></div>
+    </div>
+
+    <!-- STEP 1 -->
+    <div id="step-1" class="step-container active flex-col items-center justify-center w-full max-w-lg p-8 mx-4 glass-card rounded-3xl text-center">
+
+        <!-- PHOTO ADDED HERE -->
+        <div class="w-48 h-48 mx-auto mb-4 rounded-full overflow-hidden shadow-2xl">
+            <img src="aakansha.jpg" alt="Aakansha" class="w-full h-full object-cover">
+        </div>
+
+        <div class="text-6xl mb-6 animate-heartbeat cursor-default">❤️</div>
+        <h1 class="font-serif text-4xl md:text-5xl font-bold mb-4 text-gradient tracking-wide">Hii Aakansha,</h1>
+        <p class="text-lg md:text-xl text-gray-300 leading-relaxed mb-8">
+            Sorry to disturb but kuch kehna tha propsal nahi hai lekin<br>
+            mu pe bolne ki himmat to hai ni isliye ye tere liye .<br>
+        </p>
+        <button onclick="nextStep(1)" class="btn-primary px-8 py-3 rounded-full font-bold text-white text-lg tracking-wide">Let's Begin</button>
+    </div>
+
+    <!-- STEP 2 -->
+    <div id="step-2" class="step-container flex-col items-center justify-center w-full max-w-lg p-8 mx-4 glass-card rounded-3xl text-center">
+        <div class="text-6xl mb-6 transform hover:rotate-12 transition-transform duration-300">🎉</div>
+        <h2 class="font-serif text-4xl md:text-5xl font-bold mb-4 text-gradient">Happy Birthday!</h2>
+        <p class="text-lg md:text-xl text-gray-300 leading-relaxed mb-8">
+           Bas itni si baat h ki bas tu boht pyaari h boht simple hai cute h mature hai tu bestttt hai yrr
+            Mummy kasam, jab tu hasti hai, uffffff sukoonnn milta hai bohot dekh ke.<br>
+            Tu jaisi hai waisi hi best hai,or bc zda flirt krna ata ni mko .<br>
+            🎂 Happiesttt Birthdayyy Aakansha! 🥳
+        </p>
+        <button onclick="nextStep(2)" class="btn-primary px-8 py-3 rounded-full font-bold text-white text-lg tracking-wide">There's more...</button>
+    </div>
+
+    <!-- STEP 3 -->
+    <div id="step-3" class="step-container flex-col items-center justify-center w-full max-w-2xl p-6 mx-4 glass-card rounded-3xl">
+        <h2 class="font-serif text-3xl md:text-4xl font-bold mb-8 text-gradient text-center">A Few Things I Adore</h2>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 w-full mb-8">
+            <div class="bento-card col-span-1 md:col-span-2 p-6 rounded-2xl">
+                <h3 class="text-xl font-bold text-pink-200 mb-2">✨ Teri Smile</h3>
+                <p class="text-gray-300 text-sm md:text-base">Ek dum priceless!.</p>
+            </div>
+            <div class="bento-card p-6 rounded-2xl flex flex-col justify-center">
+                <h3 class="text-xl font-bold text-pink-200 mb-2">😊 Simple & Cute</h3>
+                <p class="text-gray-300 text-sm md:text-base">Yr itna pyara koi kaise ho skta h bcc.</p>
+            </div>
+            <div class="bento-card col-span-1 md:col-span-2 p-6 rounded-2xl">
+                <h3 class="text-xl font-bold text-pink-200 mb-2">🌟 Teri kindness</h3>
+                <p class="text-gray-300 text-sm md:text-base">tughe bs dekh k hi sukoon miljata h bhale hi tu kuch na kar .</p>
+            </div>
+        </div>
+        <button onclick="nextStep(3)" class="btn-primary px-8 py-3 rounded-full font-bold text-white text-lg tracking-wide">Remember this?</button>
+    </div>
+
+    <!-- STEP 4 -->
+    <div id="step-4" class="step-container flex-col items-center justify-center w-full max-w-lg p-6 mx-4 glass-card rounded-3xl text-center">
+        <h2 class="font-serif text-3xl font-bold mb-6 text-gradient">That One Time...</h2>
+        <div class="polaroid-wrapper w-64 h-auto mb-6 mx-auto cursor-pointer" id="polaroid-container">
+            <div class="polaroid bg-white p-3 pb-8 shadow-2xl rotate-2">
+                <div class="w-full h-64 overflow-hidden mb-3 flex items-center justify-center">
+                    <img src="https://png.pngtree.com/png-clipart/20210711/original/pngtree-3d-sad-emoji-png-png-image_6523982.jpg"
+                         class="w-48 h-48 object-contain rounded-md shadow-2xl">
+                </div>
+                <div class="text-gray-600 font-serif italic text-lg transform -rotate-1"></div>
+            </div>
+        </div>
+        <p class="text-lg text-gray-300 leading-relaxed mb-8">
+            Bas itni hi bakwas krni thi sorry irritate hogyi ho to lkin dheet bhi to boht hu mai wish krne ki chull bhi hai. 🎬
+        </p>
+        <button onclick="nextStep(4)" class="btn-primary px-8 py-3 rounded-full font-bold text-white text-lg tracking-wide">One last thing...</button>
+    </div>
+
+    <!-- STEP 5 -->
+    <div id="step-5" class="step-container flex-col items-center justify-center w-full max-w-lg p-8 mx-4 glass-card rounded-3xl text-center">
+        <div class="text-6xl mb-6">🎂</div>
+        <h2 class="font-serif text-4xl md:text-5xl font-bold mb-4 text-gradient">Enjoyy your dayy</h2>
+        <p class="text-lg md:text-xl text-gray-300 leading-relaxed mb-8">
+            May the next year bring you all the love, success, and happiness you deserve. 💖
+        </p>
+        <div id="final-message" class="hidden mb-8">
+            <h2 class="font-serif text-3xl md:text-4xl font-bold text-pink-400 animate-pulse">
+                Chal Byee Happiesttt Birthdayyy Aakansha! ❤️
+            </h2>
+        </div>
+        <button id="celebrate-btn" onclick="celebrate()" class="btn-primary px-10 py-4 rounded-full font-bold text-white text-xl tracking-wide shadow-[0_0_30px_rgba(236,72,153,0.5)]">Celebrate!</button>
+    </div>
+</div>
+
+<!-- LOGIC: Steps + Polaroid + Confetti + Three.js -->
+<script>
+let currentStep = 1;
+const totalSteps = 5;
+updateProgressBar();
+
+function updateProgressBar() {
+    const percentage = (currentStep / totalSteps) * 100;
+    gsap.to("#progress-fill", { width: `${percentage}%`, duration: 0.5, ease: "power2.out" });
+}
+
+function nextStep(stepNumber) {
+    const currentEl = document.querySelector(`#step-${stepNumber}`);
+    const nextEl = document.querySelector(`#step-${stepNumber + 1}`);
+    gsap.to(currentEl, {
+        opacity: 0, scale: 0.9, y: -20, duration: 0.5, ease: "power2.in",
+        onComplete: () => {
+            currentEl.classList.remove('active'); currentEl.style.display='none';
+            nextEl.style.display='flex'; nextEl.classList.add('active');
+            gsap.fromTo(nextEl, { opacity:0, scale:1.1, y:20 }, { opacity:1, scale:1, y:0, duration:0.6, ease:"back.out(1.7)" });
+            gsap.fromTo(nextEl.children, {opacity:0,y:10},{opacity:1,y:0,duration:0.4,stagger:0.1,delay:0.2});
+        }
+    });
+    currentStep++; updateProgressBar();
+}
+
+// Polaroid Tilt
+const polaroidContainer = document.getElementById('polaroid-container');
+const polaroidCard = polaroidContainer.querySelector('.polaroid');
+polaroidContainer.addEventListener('mousemove', (e)=>{
+    const rect=polaroidContainer.getBoundingClientRect();
+    const x=e.clientX-rect.left;
+    const y=e.clientY-rect.top;
+    const centerX=rect.width/2; const centerY=rect.height/2;
+    const rotateX=((y-centerY)/centerY)*-10;
+    const rotateY=((x-centerX)/centerX)*10;
+    polaroidCard.style.transform=`perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg)`;
+});
+polaroidContainer.addEventListener('mouseleave', ()=>{ polaroidCard.style.transform=`perspective(1000px) rotateX(0deg) rotateY(0deg) rotateZ(2deg)`; });
+
+// Finale
+function celebrate() {
+    const btn=document.getElementById('celebrate-btn');
+    const finalMsg=document.getElementById('final-message');
+    gsap.to(btn,{opacity:0,scale:0.8,duration:0.5,pointerEvents:'none',onComplete:()=>{
+        btn.style.display='none';
+        finalMsg.classList.remove('hidden');
+        gsap.fromTo(finalMsg,{opacity:0,y:20,scale:0.9},{opacity:1,y:0,scale:1,duration:1,ease:"elastic.out(1,0.5)"});
+    }});
+    launchConfetti(); floatHeartsAway();
+}
+
+// Confetti
+function launchConfetti(){
+    const duration=5*1000; const animationEnd=Date.now()+duration;
+    const defaults={startVelocity:30,spread:360,ticks:60,zIndex:100};
+    function randomInRange(min,max){return Math.random()*(max-min)+min;}
+    const interval=setInterval(function(){
+        const timeLeft=animationEnd-Date.now();
+        if(timeLeft<=0) return clearInterval(interval);
+        const particleCount=50*(timeLeft/duration);
+        confetti(Object.assign({},defaults,{particleCount,origin:{x:randomInRange(0.1,0.3),y:Math.random()-0.2},shapes:['circle','square'],colors:['#ff0000','#ff69b4','#ffd700']}));
+        confetti(Object.assign({},defaults,{particleCount,origin:{x:randomInRange(0.7,0.9),y:Math.random()-0.2},shapes:['heart'],scalar:2}));
+    },250);
+    confetti({particleCount:100,spread:70,origin:{y:0.6}});
+}
+
+// Three.js Hearts
+let scene,camera,renderer,hearts=[];let time=0,flyingAway=false;
+function initThreeJS(){
+    const canvas=document.getElementById('heart-canvas');scene=new THREE.Scene();
+    camera=new THREE.PerspectiveCamera(75,window.innerWidth/window.innerHeight,0.1,1000);
+    camera.position.z=30;
+    renderer=new THREE.WebGLRenderer({canvas:canvas,alpha:true,antialias:true});
+    renderer.setSize(window.innerWidth,window.innerHeight);
+    renderer.setPixelRatio(window.devicePixelRatio);
+    const ambientLight=new THREE.AmbientLight(0xffffff,0.5);scene.add(ambientLight);
+    const pointLight=new THREE.PointLight(0xffffff,1);pointLight.position.set(10,10,10);scene.add(pointLight);
+    const x=0,y=0; const heartShape=new THREE.Shape();
+    heartShape.moveTo(x+5,y+5);heartShape.bezierCurveTo(x+5,y+5,x+4,y,x,y);
+    heartShape.bezierCurveTo(x-6,y,x-6,y+7,x-6,y+7);
+    heartShape.bezierCurveTo(x-6,y+11,x-3,y+15.4,x+5,y+19);
+    heartShape.bezierCurveTo(x+12,y+15.4,x+16,y+11,x+16,y+7);
+    heartShape.bezierCurveTo(x+16,y+7,x+16,y,x+10,y);
+    heartShape.bezierCurveTo(x+7,y,x+5,y+5,x+5,y+5);
+    const extrudeSettings={depth:2,bevelEnabled:true,bevelSegments:2,steps:2,bevelSize:1,bevelThickness:1};
+    const geometry=new THREE.ExtrudeGeometry(heartShape,extrudeSettings);geometry.center();
+    const material=new THREE.MeshPhysicalMaterial({color:0xff69b4,metalness:0.1,roughness:0.2,transmission:0,clearcoat:1,clearcoatRoughness:0.1});
+    for(let i=0;i<25;i++){
+        const mesh=new THREE.Mesh(geometry,material);
+        mesh.position.x=(Math.random()-0.5)*50;
+        mesh.position.y=(Math.random()-0.5)*40;
+        mesh.position.z=(Math.random()-0.5)*20;
+        const scale=Math.random()*0.2+0.1; mesh.scale.set(scale,-scale,scale); mesh.rotation.z=Math.PI;
+        mesh.userData={initialY:mesh.position.y,speed:Math.random()*0.02+0.01,offset:Math.random()*Math.PI*2,rotationSpeed:{x:Math.random()*0.01,y:Math.random()*0.01}};
+        scene.add(mesh);hearts.push(mesh);
+    }
+    animate();
+}
+function floatHeartsAway(){flyingAway=true;}
+function animate(){requestAnimationFrame(animate);time+=0.01;hearts.forEach(heart=>{
+    if(flyingAway){heart.position.y+=0.2; heart.position.x+=Math.sin(time+heart.userData.offset)*0.1; heart.rotation.y+=0.1; heart.material.opacity-=0.005;}
+    else{heart.position.y=heart.userData.initialY+Math.sin(time+heart.userData.offset)*2; heart.rotation.x+=heart.userData.rotationSpeed.x; heart.rotation.y+=heart.userData.rotationSpeed.y;}
+});renderer.render(scene,camera);}
+window.addEventListener('resize',()=>{camera.aspect=window.innerWidth/window.innerHeight;camera.updateProjectionMatrix();renderer.setSize(window.innerWidth,window.innerHeight);});
+initThreeJS();
+</script>
+
+</body>
+</html>
